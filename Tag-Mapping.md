@@ -1,4 +1,4 @@
-Tag mapping lets you create **new virtual tags** derived from tags that CTI has already scanned from your music files. These virtual tags are stored in the CTI database exactly like regular scanned tags and can be used in all the same places — Custom Browse Menus, Skip filters, title formats, and the Song Details menu.
+Tag mapping lets you create **new virtual tags** derived from tags that CTI has already scanned from your music files. These virtual tags are stored in the CTI database exactly like regular scanned tags and can be used in all the same places — Custom Browse Menus, CustomSkip filters, dynamic playlists, title formats, the Song Details menu...
 
 > **Important:** Source tags referenced in a mapping do **not** need to be listed in *Names of custom tags to scan*. CTI detects them automatically and reads them during the scan as internal source tags. They are not stored in the CTI database by themselves — only the resulting mapped tag is stored.
 
