@@ -12,17 +12,18 @@ NEW_TAG = TYPE SOURCE1|SOURCE2|SOURCE3
 
 | Part | Description |
 |---|---|
-| `NEW_TAG` | Name of the new virtual tag to create. Tag names are case-insensitive; CTI stores them in uppercase. |
-| `TYPE` | One of: `oneof`, `as`, `combine` |
+| `NEW_TAG` | Name of the new virtual tag to create. Tag names are case-insensitive. CTI stores them in uppercase. |
+| `TYPE` | One of: `oneof`, `as`, `combine` (lowercase) |
 | `SOURCE1\|SOURCE2\|...` | One or more source tags or expressions, separated by `\|` |
 
+Spaces around the = after NEW_TAG are optional (`NEW_TAG = oneof A|B` and `NEW_TAG=oneof A|B` are equivalent).<br>
 **Multiple mappings** are separated by a **comma**. If a mapping definition itself needs to contain a literal comma, escape it as `\,`.
 
 **Source parts** can be plain tag names or tag names with a **modifier** in parentheses:
 
 | Modifier | Syntax | Description |
 |---|---|---|
-| Regex extract | `TAGNAME(exp = REGEX)` | Applies the regex to the tag value and uses the first capture group `$1` as the result. The spaces around `=` are required. |
+| Regex extract | `TAGNAME(exp = REGEX)` | Applies the regex to the tag value and uses the first capture group `$1` as the result. The regex must contain a capture group `(...)`. Spaces around `=` are optional (`exp = REGEX` and `exp=REGEX` are equivalent). |
 | Fixed text | `TAGNAME(text=STRING)` | Appends the literal string `STRING` — but only if `TAGNAME` exists and has a value. The tag's actual value is ignored. |
 
 <br><br>
@@ -170,10 +171,11 @@ Result: **YEAR_GENRE = "1992 Pop"**
 
 ## Important notes
 
-- **Mappings are processed after the regular tag scan.** Source tags must come from the actual tags in the file. You cannot use a mapped tag as the source of another mapping.
-- **The new tag name must not already be a tag you scan directly** (i.e. not in your *Names of custom tags to scan* list).
-- **Case:** Tag names in mapping definitions are case-insensitive. CTI converts them to uppercase internally.
+- **Mappings are processed after the regular tag scan, in the order in which they are listed.** Source tags normally come from the actual tags in the file. A mapped tag can also be used as the source of another mapping, but only if the mapping that creates it is listed before the mapping that uses it.
+- **The new tag name must not already be a tag you scan directly** (i.e. not in your `Names of custom tags to scan` list). Otherwise the tag is stored twice: once with the scanned value and once with the mapped value.
+- **Case:** Tag names in mapping definitions (the new tag and the source tags) are case-insensitive. CTI converts them to uppercase internally. The mapping types `oneof`, `as` and `combine` must be written in lowercase.
 - **No automatic separator in `combine`:** Values are concatenated directly. Always use a `(text=...)` part to insert spaces or other separators between meaningful parts.
-- **`(exp = REGEX)` syntax:** The spaces around `=` are required exactly as shown: `(exp = REGEX)`. If the regex contains no capture group `(...)`, no value is extracted and the part produces no result.
+- **`(exp = REGEX)` syntax:** Spaces around `=` are optional. If the regex contains no capture group `(...)`, no value is extracted and the part produces no result. In a `combine` mapping only the remaining parts contribute: `DECADE = combine DATE(exp = ^\d\d\d\d)|DATE(text=0)` results in `0`, not `1990`.
 - **`(text=STRING)` is conditional:** The fixed string is only appended if the referenced tag exists in the file. If the tag is absent, the entire part is skipped.
 - **Multi-value tags:** When a source tag has multiple values (e.g. a track with two featured artists), CTI processes them positionally in `combine` mappings, pairing accumulated values with incoming values by index.
+- Leading and trailing spaces in `STRING` are kept (see the `combine` examples with `text= and` ).
